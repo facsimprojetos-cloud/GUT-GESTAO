@@ -584,7 +584,7 @@
     .ficha-table td:nth-child(2) input{max-width:110px}
     .ficha-table input[type=checkbox]{width:auto;height:auto;min-height:0;padding:0;margin:0}.ficha-table .nostd-opt{margin-top:4px;white-space:nowrap}
     #ficha_bom td:nth-child(6),#ficha_bom td:nth-child(7){min-width:96px}#ficha_bom td:nth-child(5){max-width:80px}#ficha_bom td:nth-child(3){min-width:76px}
-    #ficha_bom td:first-child{min-width:240px}#ficha_rot td:nth-child(2),#ficha_rot td:nth-child(3){min-width:200px}#ficha_rot td:nth-child(4){width:120px}
+    #ficha_bom td:first-child{min-width:240px}#ficha_rot td:nth-child(3),#ficha_rot td:nth-child(4){min-width:200px}#ficha_rot td:nth-child(5){width:120px}
     .ficha-seq{white-space:nowrap}.ficha-seq b{display:inline-block;width:22px}.ficha-seq .mv{border:0;background:#f1f5f9;border-radius:5px;font-size:9px;padding:2px 4px;cursor:pointer;margin-left:2px}
     .campo-box #caLink{width:100%;min-width:0}.campo-box .cost-min{min-width:0}.campo-box .cost-min input{flex:1;min-width:0}
     .op-row.paused,.proc-card.paused{border-color:#f59e0b!important;background:#fffbeb}.op-live.paused,.production-live.paused{background:#fef3c7!important;border-color:#f59e0b!important}.op-live.paused .mark-progress,.production-live.paused .mark-progress{background:#f59e0b!important}
@@ -616,6 +616,23 @@
     .jr-resumo{margin-top:14px;font-size:16px}.jr-resumo span{color:var(--muted,#94a3b8);margin:0 4px}.jr-resumo .jr-erro{color:#dc2626;margin:0}.jr-chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600}.jr-chk input{width:auto;height:auto;min-height:0}
     .jr-aviso{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px}[data-theme="dark"] .jr-aviso{background:#2a1a0e;border-color:#7c2d12;color:#fdba74}
     @media(max-width:900px){.jr-dialinha{grid-template-columns:1fr 1fr;row-gap:8px}.jr-tg{grid-column:1/2}.jr-tot{grid-column:2/3;grid-row:1}.jr-int,.jr-folga{grid-column:1/3}}
+    .rp-etcell{white-space:nowrap}.rp-etapa{width:58px;text-align:center;font-weight:800}.rp-tag{display:inline-block;width:14px;margin-left:4px;color:var(--br,#e11d2a);font-weight:900}
+    #ficha_rot tr.rp-tr-par td{background:rgba(225,29,42,.05)}[data-theme="dark"] #ficha_rot tr.rp-tr-par td{background:rgba(225,29,42,.10)}
+    .rp-dica{margin:8px 0 4px}.ficha-node-sub{margin:14px 0 6px;font-size:15px}
+    .rp-box{display:flex;flex-direction:column;gap:12px}.rp-vazio{color:var(--muted,#64748b);font-size:13px;padding:6px 0}
+    .rp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.rp-kpis>div{border:1px solid var(--line);border-left:3px solid #94a3b8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+    .rp-kpis small{font-size:11px;font-weight:800;color:var(--muted,#64748b)}.rp-kpis b{font-size:22px}.rp-kpis span{font-size:12px;color:var(--muted,#64748b)}
+    .rp-kpis>div:first-child{border-left-color:var(--br,#e11d2a)}.rp-kpis>div:first-child b{color:var(--br,#e11d2a)}.rp-kpis .rp-bom{border-left-color:#16a34a}.rp-kpis .rp-bom b{color:#16a34a}.rp-kpis .rp-ruim{border-left-color:#d97706}
+    .rp-diag{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:4px 2px 8px}.rp-seta{align-self:center;color:var(--muted,#94a3b8);font-weight:900}
+    .rp-et{min-width:150px;max-width:220px;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;background:#f8fafc}[data-theme="dark"] .rp-et{background:#111215}
+    .rp-et.rp-par{border-color:var(--br,#e11d2a);border-style:dashed}.rp-et-h{display:flex;align-items:baseline;gap:6px;font-size:12px}.rp-et-h span{color:var(--br,#e11d2a);font-weight:800}.rp-et-h em{margin-left:auto;font-style:normal;font-weight:800}
+    .rp-ramo{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;gap:3px}[data-theme="dark"] .rp-ramo{background:#17181c}
+    .rp-ramo.rp-crit{border:2px solid var(--br,#e11d2a)}.rp-ramo small{font-size:10.5px;font-weight:800;color:var(--muted,#64748b);text-transform:uppercase}.rp-ramo i{font-style:normal;font-size:11px;color:#16a34a;font-weight:700}
+    .rp-op{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}.rp-op span{min-width:0;overflow:hidden;text-overflow:ellipsis}.rp-op b{white-space:nowrap}
+    .rp-legenda{font-size:12px;color:var(--muted,#64748b);display:flex;align-items:center;gap:6px}.rp-legenda span{display:inline-block;width:14px;height:10px;border-radius:3px}.rp-l-crit{border:2px solid var(--br,#e11d2a)}.rp-l-ok{border:1px solid var(--line);margin-left:10px}
+    .rp-bal{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.rp-bal-h{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.rp-bal-h label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.rp-bal-h input{width:90px;height:34px}
+    .rp-exp{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.45}
+    @media(max-width:900px){.rp-kpis{grid-template-columns:1fr 1fr}}
     .bx-lista{display:flex;flex-direction:column;gap:6px}
     .bx-row{display:grid;grid-template-columns:28px minmax(150px,1.4fr) minmax(90px,.8fr) 64px minmax(170px,1.6fr) minmax(120px,.9fr) auto;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
     .bx-row:hover{border-color:#cbd5e1}.bx-row.is-sel{border-color:var(--br,#e11d2a);box-shadow:0 0 0 1px var(--br,#e11d2a) inset}.bx-row.is-running{border-left:3px solid #2563eb}.bx-row.is-done{background:#f8fafc}
@@ -1237,7 +1254,7 @@ body.mod-mode .theme-toggle #themeToggleLabel,body.mod-mode .app-refresh span:no
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">G</div><div class="brand-text"><h1>GUT PPCP</h1><small>v4.44.0 • Lote → sublote → volume → remessa</small></div><button class="side-toggle" id="sideToggleBtn" type="button" onclick="toggleSidebar()" title="Encolher menu (mostrar só ícones)">‹</button></div>
+    <div class="brand"><div class="logo">G</div><div class="brand-text"><h1>GUT PPCP</h1><small>v4.45.0 • Lote → sublote → volume → remessa</small></div><button class="side-toggle" id="sideToggleBtn" type="button" onclick="toggleSidebar()" title="Encolher menu (mostrar só ícones)">‹</button></div>
     <nav class="nav" id="nav">
       <button class="active" data-view="dashboard"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Dashboard</span></button>
       <button data-view="dash-faccoes"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span>Dashboard facções</span></button>
@@ -4701,7 +4718,7 @@ function fichaSetMatCost(i,val){const f=STATE.ficha,b=f.bom[i];if(!b?.ID_MATERIA
 function fichaFrom(idProduto){
   const p=(STATE.cad.produtos||[]).find(x=>String(x.ID_PRODUTO)===String(idProduto));
   const bom=(STATE.cad.estruturaProduto||[]).filter(e=>String(e.ID_PRODUTO)===String(idProduto)).map(e=>({ID_ESTRUTURA:e.ID_ESTRUTURA,ID_MATERIAL:e.ID_MATERIAL,CONSUMO_POR_UN:n(e.CONSUMO_POR_UN),UNIDADE_CONSUMO:e.UNIDADE_CONSUMO||'',FATOR_CONVERSAO_ESTOQUE:e.FATOR_CONVERSAO_ESTOQUE===''?'':n(e.FATOR_CONVERSAO_ESTOQUE),PERDA_PCT:n(e.PERDA_PCT),ID_COR:e.ID_COR||'',ID_TAMANHO:e.ID_TAMANHO||'',OBSERVACAO:e.OBSERVACAO||''}));
-  const rot=(STATE.cad.roteiro||[]).filter(r=>String(r.ID_PRODUTO)===String(idProduto)).sort((a,b)=>n(a.ORDEM_PROCESSO)-n(b.ORDEM_PROCESSO)).map(r=>({ID_ROTEIRO:r.ID_ROTEIRO,ID_PROCESSO:r.ID_PROCESSO,ID_MAQUINA:r.ID_MAQUINA||'',TEMPO_PADRAO_SEG_UN:n(r.TEMPO_PADRAO_SEG_UN),SEM_TEMPO_PADRAO:n(r.TEMPO_PADRAO_SEG_UN)<=0,COMPONENTE_REFERENCIA:r.COMPONENTE_REFERENCIA||'',ID_SETOR:r.ID_SETOR||'',SO_INTERNO:['TRUE','1','SIM','S'].includes(String(r.SO_INTERNO??'').toUpperCase())}));
+  const rot=(STATE.cad.roteiro||[]).filter(r=>String(r.ID_PRODUTO)===String(idProduto)).sort((a,b)=>n(a.ORDEM_PROCESSO)-n(b.ORDEM_PROCESSO)).map(r=>({ID_ROTEIRO:r.ID_ROTEIRO,ETAPA:(window.gutRoteiro&&gutRoteiro.etapaGravada(r.ID_ROTEIRO))||'',ID_PROCESSO:r.ID_PROCESSO,ID_MAQUINA:r.ID_MAQUINA||'',TEMPO_PADRAO_SEG_UN:n(r.TEMPO_PADRAO_SEG_UN),SEM_TEMPO_PADRAO:n(r.TEMPO_PADRAO_SEG_UN)<=0,COMPONENTE_REFERENCIA:r.COMPONENTE_REFERENCIA||'',ID_SETOR:r.ID_SETOR||'',SO_INTERNO:['TRUE','1','SIM','S'].includes(String(r.SO_INTERNO??'').toUpperCase())}));
   return {matCost:{},id:p?String(p.ID_PRODUTO):'',prod:p?{CODIGO_PRODUTO:p.CODIGO_PRODUTO||'',PRODUTO:p.PRODUTO||'',UNIDADE:p.UNIDADE||'UN',DESCRICAO:p.DESCRICAO||''}:{CODIGO_PRODUTO:'',PRODUTO:'',UNIDADE:'UN',DESCRICAO:''},bom,rot,dirty:false};
 }
 function fichaOpen(id){if(STATE.ficha?.dirty&&!confirmLeaveFicha())return;STATE.ficha=id?fichaFrom(id):{matCost:{},id:'',prod:{CODIGO_PRODUTO:'',PRODUTO:'',UNIDADE:'UN',DESCRICAO:''},bom:[],rot:[],dirty:false};fichaRender();setTimeout(()=>$(id?'fichaProdNome':'fichaProdCod')?.focus(),30)}
@@ -4714,6 +4731,7 @@ function fichaMove(i,d){const r=STATE.ficha.rot,j=i+d;if(j<0||j>=r.length)return
 function fichaPickMaterial(i,id){const f=STATE.ficha,row=f.bom[i],m=materialById(id);row.ID_MATERIAL=id;if(m&&!row.UNIDADE_CONSUMO)row.UNIDADE_CONSUMO=m.UNIDADE_ESTOQUE||'UN';f.dirty=true;fichaRender()}
 function fichaPickProcess(i,id){const f=STATE.ficha,row=f.rot[i],p=(STATE.cad.processos||[]).find(x=>String(x.ID_PROCESSO)===String(id));row.ID_PROCESSO=id;if(p&&!row.ID_MAQUINA)row.ID_MAQUINA=p.ID_MAQUINA_PADRAO||'';f.dirty=true;fichaRender()}
 function fichaTotals(){const f=STATE.ficha,el=$('fichaTotals');if(!f)return;const by=new Map();let tot=0,sem=0;f.rot.forEach(r=>{if(r.SEM_TEMPO_PADRAO){sem++;return}const s=n(r.TEMPO_PADRAO_SEG_UN);tot+=s;const k=r.ID_MAQUINA?machineLabel(r.ID_MAQUINA):'Manual / sem máquina';by.set(k,(by.get(k)||0)+s)});
+  if(window.gutRoteiro)gutRoteiro.atualizarFicha();
   if(el)el.innerHTML=`<b>${(tot/60).toLocaleString('pt-BR',{maximumFractionDigits:2})} min/pç</b> <span class="hint">(${fmtMin(tot)} s • ${f.rot.length} operação(ões)${sem?` • ${sem} sem padrão`:''})</span> ${[...by.entries()].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fac-prod">${esc(k)} <b>${(v/60).toLocaleString('pt-BR',{maximumFractionDigits:2})}</b></span>`).join('')}`;
   document.querySelectorAll('[data-rot-min]').forEach(c=>{const r=f.rot[+c.dataset.rotMin];c.textContent=r?(r.SEM_TEMPO_PADRAO?'—':(n(r.TEMPO_PADRAO_SEG_UN)/60).toLocaleString('pt-BR',{maximumFractionDigits:2})):''});
   const cm=custoMinuto();document.querySelectorAll('[data-rot-cost]').forEach(c=>{const r=f.rot[+c.dataset.rotCost];c.textContent=r&&!r.SEM_TEMPO_PADRAO&&cm>0?brMoney(n(r.TEMPO_PADRAO_SEG_UN)/60*cm):'—'});
@@ -4770,6 +4788,7 @@ function fichaToggle(k){const c=fichaCol();c[k]=!c[k];try{localStorage.setItem('
 function fichaOnly(k){const c=fichaCol();['prod','bom','rot','cost'].forEach(x=>c[x]=x!==k);try{localStorage.setItem('gut-ficha-col',JSON.stringify(c))}catch(e){}fichaRender()}
 function fichaAllOpen(){STATE.fichaCollapsed={};try{localStorage.setItem('gut-ficha-col','{}')}catch(e){}fichaRender()}
 function fichaRender(){
+  if(window.gutRoteiro&&!gutRoteiro.carregado()){gutRoteiro.ler().then(()=>{const f=STATE.ficha;if(f&&f.id&&!f.dirty&&STATE.cadType==='ficha'){STATE.ficha=fichaFrom(f.id);fichaRender()}})}
   const el=$('cadForms');if(!el)return;const f=STATE.ficha;
   const prods=(STATE.cad.produtos||[]).slice().sort((a,b)=>String(a.CODIGO_PRODUTO||'').localeCompare(String(b.CODIGO_PRODUTO||''),'pt-BR',{numeric:true}));
   const top=`<div class="ficha-top"><div class="field"><label>Abrir ficha do produto</label><select id="fichaPick" onchange="fichaOpen(this.value)"><option value="">Selecione um produto...</option>${prods.map(p=>`<option value="${esc(p.ID_PRODUTO)}" ${f&&String(f.id)===String(p.ID_PRODUTO)?'selected':''}>${esc((p.CODIGO_PRODUTO?p.CODIGO_PRODUTO+' - ':'')+(p.PRODUTO||''))}</option>`).join('')}</select></div><button class="btn btn-primary" onclick="fichaOpen('')">＋ Novo produto</button>${f?`<button class="btn btn-secondary" onclick="fichaDuplicate()" title="Copiar matérias-primas e operações para um produto novo">⧉ Duplicar</button><button class="btn btn-dark" onclick="printFichaTecnica('FACCAO')" title="Para enviar à facção: fotos, materiais e operações — SEM custos">🖨 Ficha técnica (facção)</button><button class="btn btn-secondary" onclick="printFichaTecnica('INTERNA')" title="Uso interno: a ficha completa COM custos de matéria-prima e mão de obra">💰 Ficha de custos (interna)</button>`:''}</div>`;
@@ -4792,6 +4811,7 @@ function fichaRender(){
     <td><button class="scan-remove" title="Remover" onclick="fichaDel('bom',${i})">×</button></td></tr>`}).join('');
   const rotRows=f.rot.map((r,i)=>`<tr>
     <td class="ficha-seq"><b>${i+1}</b><span><button class="mv" onclick="fichaMove(${i},-1)" title="Subir">▲</button><button class="mv" onclick="fichaMove(${i},1)" title="Descer">▼</button></span></td>
+    <td class="rp-etcell"><input type="number" min="1" step="1" class="rp-etapa" value="${esc(r.ETAPA)}" aria-label="Etapa da operação ${i+1}" title="Operações com a mesma etapa acontecem em paralelo (ex.: 4 e 4). Vazio = depois da anterior." oninput="fichaSet('rot',${i},'ETAPA',this.value)"><span class="rp-tag" title="Em paralelo com outra operação da mesma etapa"></span></td>
     <td><div class="sel-plus"><select onchange="fichaPickProcess(${i},this.value)">${procOpts(r.ID_PROCESSO)}</select>${plusBtn('processo',`r2=>fichaPickProcess(${i},r2.ID_PROCESSO)`,'Novo processo')}</div></td>
     <td><div class="sel-plus"><select onchange="fichaSet('rot',${i},'ID_MAQUINA',this.value)">${maqOpts(r.ID_MAQUINA)}</select>${plusBtn('maquina',`r2=>{STATE.ficha.rot[${i}].ID_MAQUINA=r2.ID_MAQUINA;STATE.ficha.dirty=true;fichaRender()}`,'Nova máquina')}</div></td>
     <td><input type="number" step="any" min="0" value="${r.SEM_TEMPO_PADRAO?'':r.TEMPO_PADRAO_SEG_UN}" ${r.SEM_TEMPO_PADRAO?'disabled placeholder="cronometrar"':''} oninput="fichaSet('rot',${i},'TEMPO_PADRAO_SEG_UN',this.value)"><label class="nostd-opt"><input type="checkbox" ${r.SEM_TEMPO_PADRAO?'checked':''} onchange="fichaSet('rot',${i},'SEM_TEMPO_PADRAO',this.checked);fichaRender()"> sem padrão</label></td>
@@ -4810,8 +4830,10 @@ function fichaRender(){
      ${C.bom?'':`<div class="table-wrap ficha-scroll"><table class="ficha-table" id="ficha_bom"><thead><tr><th>Material</th><th>Consumo/pç</th><th>Unid.</th><th>Fator p/ estoque</th><th>Perda %</th><th title="Custo por unidade de estoque. Vazio = automático pelo estoque/compras">Custo unit. R$</th><th>R$/pç</th><th>Cor</th><th>Tam.</th><th>Obs.</th><th></th></tr></thead><tbody>${bomRows||'<tr><td colspan="11" class="empty">Nenhuma matéria-prima ainda.</td></tr>'}</tbody></table></div>
      <button class="btn btn-secondary btn-sm" onclick="fichaAdd('bom')">＋ Adicionar matéria-prima</button>`}</div>
     <div class="ficha-node ${C.rot?'collapsed':''}"><div class="ficha-node-head" onclick="fichaToggle('rot')">${caret('rot')}⚙ Operações (roteiro) <span class="badge blue">${f.rot.length}</span>${C.rot?`<span class="ficha-sum">${(tot/60).toLocaleString('pt-BR',{maximumFractionDigits:2})} min/pç</span>`:''}<span class="hint">${C.rot?'toque para abrir':'na ordem de produção • tempo em segundos por peça'}</span></div>
-     ${C.rot?'':`<div class="table-wrap ficha-scroll"><table class="ficha-table" id="ficha_rot"><thead><tr><th>#</th><th>Processo</th><th>Máquina</th><th>Tempo s/pç</th><th>min/pç</th><th>R$/pç</th><th>Referência</th><th title="Operações de finalização ficam na fábrica: a facção faz o resto">Quem faz</th><th></th></tr></thead><tbody>${rotRows||'<tr><td colspan="9" class="empty">Nenhuma operação ainda.</td></tr>'}</tbody></table></div>
-     <div class="ficha-foot"><button class="btn btn-secondary btn-sm" onclick="fichaAdd('rot')">＋ Adicionar operação</button><div class="ficha-totals" id="fichaTotals"></div></div>`}</div>
+     ${C.rot?'':`<div class="table-wrap ficha-scroll"><table class="ficha-table" id="ficha_rot"><thead><tr><th>#</th><th title="Mesma etapa = em paralelo. Ex.: bolso traseiro e bolso dianteiro, os dois na etapa 4">Etapa</th><th>Processo</th><th>Máquina</th><th>Tempo s/pç</th><th>min/pç</th><th>R$/pç</th><th>Referência</th><th title="Operações de finalização ficam na fábrica: a facção faz o resto">Quem faz</th><th></th></tr></thead><tbody>${rotRows||'<tr><td colspan="10" class="empty">Nenhuma operação ainda.</td></tr>'}</tbody></table></div>
+     <div class="ficha-foot"><button class="btn btn-secondary btn-sm" onclick="fichaAdd('rot')">＋ Adicionar operação</button><div class="ficha-totals" id="fichaTotals"></div></div>
+     <div class="rp-dica hint">∥ <b>Operações em paralelo:</b> dê o mesmo número de etapa (ex.: 4 e 4) para as que acontecem ao mesmo tempo. Na mesma etapa, as que têm a mesma <b>Referência</b> (frente, costas…) seguem uma depois da outra.</div>
+     <div class="ficha-node-sub"><b>⏱ Caminho crítico e balanceamento</b></div><div id="fichaCritico"></div>`}</div>
     <div class="ficha-node ficha-costnode ${C.cost?'collapsed':''}"><div class="ficha-node-head" onclick="fichaToggle('cost')">${caret('cost')}💰 Custo da peça <span class="ficha-sum" id="fichaCostSum"></span><span class="hint">${C.cost?'toque para abrir':'matéria-prima + mão de obra (custo minuto × tempo padrão)'}</span></div>
      ${C.cost?'':`<div id="fichaCostBox"></div>`}</div>
    </div>
@@ -4823,7 +4845,9 @@ async function fichaSave(){
   const bom=f.bom.filter(b=>b.ID_MATERIAL||n(b.CONSUMO_POR_UN)>0),rot=f.rot.filter(r=>r.ID_PROCESSO||n(r.TEMPO_PADRAO_SEG_UN)>0);
   const custosMateriais=Object.entries(f.matCost||{}).map(([ID_MATERIAL,v])=>({ID_MATERIAL,CUSTO_UNITARIO:v===''||v===null?'':n(v)}));
   busy(true);try{const r=await callServer('salvarFichaProduto',{custosMateriais,produto:{ID_PRODUTO:f.id,...f.prod},estrutura:bom.map(b=>({...b,CONSUMO_POR_UN:n(b.CONSUMO_POR_UN),PERDA_PCT:n(b.PERDA_PCT)})),roteiro:rot.map(x=>({...x,TEMPO_PADRAO_SEG_UN:n(x.TEMPO_PADRAO_SEG_UN)}))});
-    STATE.cad=r.cadastros||STATE.cad;fillSelects();STATE.ficha=fichaFrom(r.ID_PRODUTO);fichaRender();toast(`Ficha de ${STATE.ficha.prod.PRODUTO} salva: ${STATE.ficha.bom.length} matéria(s)-prima(s) e ${STATE.ficha.rot.length} operação(ões).`)}
+    STATE.cad=r.cadastros||STATE.cad;fillSelects();
+    let avisoEt='';if(window.gutRoteiro){try{await gutRoteiro.depoisDeSalvar(r.ID_PRODUTO,rot)}catch(e2){avisoEt=' As etapas paralelas não foram gravadas: '+e2.message}}
+    STATE.ficha=fichaFrom(r.ID_PRODUTO);fichaRender();if(avisoEt)toast(avisoEt,true);else toast(`Ficha de ${STATE.ficha.prod.PRODUTO} salva: ${STATE.ficha.bom.length} matéria(s)-prima(s) e ${STATE.ficha.rot.length} operação(ões).`)}
   catch(e){toast(e.message,true)}finally{busy(false)}
 }
 
@@ -5165,6 +5189,7 @@ function pageRows(rows,id,render,size=100){
 <script src="crachas.js?v=4.33.0"></script>
 <script src="jornada.js?v=4.40.0"></script>
 <script src="baixa.js?v=4.43.0"></script>
-<script src="layout.js?v=4.38.0"></script>
+<script src="roteiro-paralelo.js?v=4.45.0"></script>
+<script src="layout.js?v=4.45.0"></script>
 </body>
 </html>

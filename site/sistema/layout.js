@@ -265,7 +265,18 @@
     const procs = new Map(((STATE.cad && STATE.cad.processos) || []).map(p => [String(p.ID_PROCESSO), p]));
     return ((STATE.cad && STATE.cad.roteiro) || []).filter(r => String(r.ID_PRODUTO) === String(pid) && !['FALSE', '0', 'INATIVO'].includes(String(r.ATIVO ?? '').toUpperCase()))
       .sort((a, b) => num(a.ORDEM_PROCESSO) - num(b.ORDEM_PROCESSO))
-      .map(r => { const pr = procs.get(String(r.ID_PROCESSO)) || {}; return { maq: String(r.ID_MAQUINA || pr.ID_MAQUINA_PADRAO || ''), op: pr.PROCESSO || 'Operação', seg: num(r.TEMPO_PADRAO_SEG_UN) }; });
+      .map((r, i, arr) => { const pr = procs.get(String(r.ID_PROCESSO)) || {}; return { maq: String(r.ID_MAQUINA || pr.ID_MAQUINA_PADRAO || ''), op: pr.PROCESSO || 'Operação', seg: num(r.TEMPO_PADRAO_SEG_UN), ordem: i + 1, id: r.ID_ROTEIRO, ref: String(r.COMPONENTE_REFERENCIA || '').trim() }; })
+  }
+  /* etapas paralelas (gut_036): mesma etapa = ao mesmo tempo; sem o módulo, cada operação é uma etapa */
+  function comEtapas(seq) {
+    if (!window.gutRoteiro) return seq.map((o, i) => ({ ...o, etapa: i + 1 }));
+    const et = gutRoteiro.efetivas(seq, o => gutRoteiro.etapaGravada(o.id));
+    return seq.map((o, i) => ({ ...o, etapa: et[i] }));
+  }
+  /* pares de nós por onde a peça passa: em série, ou ramos paralelos que se separam e se juntam */
+  function paresDe(seq) {
+    if (!window.gutRoteiro || !seq.some((o, i) => o.etapa !== undefined && i && o.etapa === seq[i - 1].etapa)) { const out = []; for (let k = 1; k < seq.length; k++) out.push([seq[k - 1], seq[k]]); return out; }
+    return gutRoteiro.pares(seq);
   }
   /* volume por produto: quadro interno (peças ainda em produção) ou um produto com quantidade informada */
   function demanda() {
@@ -284,8 +295,8 @@
   }
   /* sequência com as pontas quando o ambiente tem corte/expedição marcados */
   function seqCom(pid, unid) {
-    const s = seqMaquinas(pid).filter(x => x.maq); if (!s.length) return s;
-    return (unid.has(PONTA.CORTE) ? [{ maq: PONTA.CORTE, op: 'Corte' }] : []).concat(s, unid.has(PONTA.EXPED) ? [{ maq: PONTA.EXPED, op: 'Expedição' }] : []);
+    const s = comEtapas(seqMaquinas(pid)).filter(x => x.maq); if (!s.length) return s;
+    return (unid.has(PONTA.CORTE) ? [{ maq: PONTA.CORTE, op: 'Corte', etapa: -1, ordem: -1 }] : []).concat(s, unid.has(PONTA.EXPED) ? [{ maq: PONTA.EXPED, op: 'Expedição', etapa: 1e6, ordem: 1e6 }] : []);
   }
   function analisar() {
     const d = D(); if (!d) return; const mq = { get: nomeNo };
@@ -300,9 +311,9 @@
     demanda().forEach(({ pid, qtd }) => {
       const seq = seqCom(pid, unid); if (!seq.length) { semMaq.add(pid); return; }
       let m1 = 0, ok = true;
-      for (let k = 1; k < seq.length; k++) {
-        const a = seq[k - 1].maq, b = seq[k].maq; if (a === b) continue;
-        const key = a + '>' + b, f = fluxo.get(key) || { a, b, qtd: 0, ops: new Set() }; f.qtd += qtd; f.ops.add(seq[k - 1].op + ' → ' + seq[k].op); fluxo.set(key, f);
+      for (const [x, y] of paresDe(seq)) {
+        const a = x.maq, b = y.maq; if (a === b) continue;
+        const key = a + '>' + b, f = fluxo.get(key) || { a, b, qtd: 0, ops: new Set() }; f.qtd += qtd; f.ops.add(x.op + ' → ' + y.op); fluxo.set(key, f);
         const bd = distTipos(a, b); if (!bd) { ok = false; if (!unid.has(a)) faltam.add(a); if (!unid.has(b)) faltam.add(b); continue; } m1 += bd.d;
       }
       pecas += qtd; metros += m1 * qtd; porProd.push({ pid, qtd, m: m1, ok, passos: seq.length });
@@ -323,9 +334,9 @@
     const unid = nosDe(itens);
     const c = i => [i.x + i.w / 2, i.y + i.h / 2], dd = (a, b) => dist === 'L' ? Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) : Math.hypot(a[0] - b[0], a[1] - b[1]);
     const memo = new Map(); let tot = 0, pecas = 0, falta = 0;
-    dem.forEach(({ pid, qtd }) => { let seq = seqs ? seqs.get(pid) : seqMaquinas(pid).filter(x => x.maq); if (!seq || !seq.length) return; pecas += qtd;
-      seq = (unid.has(PONTA.CORTE) ? [{ maq: PONTA.CORTE }] : []).concat(seq, unid.has(PONTA.EXPED) ? [{ maq: PONTA.EXPED }] : []);
-      for (let k = 1; k < seq.length; k++) { const a = seq[k - 1].maq, b = seq[k].maq; if (a === b) continue; const key = a + '>' + b;
+    dem.forEach(({ pid, qtd }) => { let seq = seqs ? seqs.get(pid) : comEtapas(seqMaquinas(pid)).filter(x => x.maq); if (!seq || !seq.length) return; pecas += qtd;
+      seq = (unid.has(PONTA.CORTE) ? [{ maq: PONTA.CORTE, etapa: -1, ordem: -1 }] : []).concat(seq, unid.has(PONTA.EXPED) ? [{ maq: PONTA.EXPED, etapa: 1e6, ordem: 1e6 }] : []);
+      for (const [x, y] of paresDe(seq)) { const a = x.maq, b = y.maq; if (a === b) continue; const key = a + '>' + b;
         if (!memo.has(key)) { const ua = unid.get(a), ub = unid.get(b); let best = null; if (ua && ub) ua.forEach(x => ub.forEach(y => { const v = dd(c(x), c(y)); if (best == null || v < best) best = v; })); memo.set(key, best); }
         const v = memo.get(key); if (v == null) falta++; else tot += v * qtd; } });
     return { tot, pecas, porPeca: pecas ? tot / pecas : 0, falta };
@@ -444,7 +455,7 @@
     const usados = [...new Set(dem.flatMap(x => seqMaquinas(x.pid).map(s => s.maq)).filter(Boolean))].filter(t => mq.some(m => m.id === t));
     if (!usados.length) return { erro: 'Os roteiros desses produtos não têm máquina nas operações. Complete a máquina de cada operação na ficha do produto.' };
     const roc = rocOrdem(dem, usados), ordem = roc.cols.concat(mq.map(m => m.id).filter(t => !roc.cols.includes(t)));
-    const fams = familias(roc, dem), seqs = new Map(dem.map(x => [x.pid, seqMaquinas(x.pid).filter(s => s.maq)]));
+    const fams = familias(roc, dem), seqs = new Map(dem.map(x => [x.pid, comEtapas(seqMaquinas(x.pid)).filter(s => s.maq)]));
     // máquinas por família: cada tipo é dividido entre as famílias que o usam, pelo volume (pelo menos 1 para cada, se houver)
     const famDe = new Map(); ordem.forEach(t => {
       // balanceamento: cada família recebe máquinas do tipo na proporção dos minutos de trabalho dela nesse tipo (peças × tempo padrão)
@@ -868,7 +879,7 @@
 
   window.gutLayoutAbrir = async function () {
     const root = $('layoutRoot'); if (!root) return;
-    await carregarUnidades(); await carregarPostos(true);
+    await carregarUnidades(); await carregarPostos(true); if (window.gutRoteiro) await gutRoteiro.ler();
     if (!L.carregado) { root.innerHTML = '<div class="card internal-loading">Carregando o layout…</div>'; try { await carregar(); } catch (e) { root.innerHTML = /web_layout_ler|does not exist|schema cache/i.test(e.message) ? '<div class="card">O Layout da fábrica ainda está sendo instalado no banco. Tente de novo daqui a pouco.</div>' : `<div class="card">Não foi possível abrir o layout: ${esc(e.message)}</div>`; return; } montar(); }
     else if (!$('laySvg')) montar(); else { paleta(); desenhar(); props(); }
     // ocupação: precisa do quadro da produção interna
