@@ -10,7 +10,7 @@
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const x = Number(String(v ?? '').replace(',', '.')); return isFinite(x) ? x : 0; };
   const web = () => typeof GUT_SB !== 'undefined' && GUT_SB && typeof GUT_EMPRESA_SLUG !== 'undefined' && GUT_EMPRESA_SLUG;
-  const R = { mapa: {}, carregado: false, carregando: null, meta: 0, lote: 100 };
+  const R = { mapa: {}, carregado: false, carregando: null, qtd: 1000, prazo: 1, pessoas: '' };
   const fmtS = s => { s = Math.round(num(s) * 10) / 10; if (s < 60) return `${s.toLocaleString('pt-BR')} s`; const m = s / 60; return m < 60 ? `${m.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} min` : `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`; };
   const fmtN = v => num(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
@@ -82,12 +82,7 @@
   function painel(f) {
     const ops = opsDaFicha(f).filter(o => o.nome);
     if (ops.length < 2) return '<div class="rp-vazio">Cadastre pelo menos duas operações para ver o caminho crítico.</div>';
-    const c = critico(ops), disp = minutosDisp(), meta = R.meta > 0 ? R.meta : Math.max(1, Math.floor(disp * 60 / Math.max(1, c.gargalo ? num(c.gargalo.seg) : 1)));
-    const takt = disp * 60 / meta, pessoas = Math.ceil(c.total / takt - 1e-9), lote = Math.max(1, R.lote || 100);
-    const gs = c.gargalo ? num(c.gargalo.seg) : 0, ltLote = c.lead + (lote - 1) * gs;
-    const acima = ops.filter(o => num(o.seg) > takt + 1e-9).sort((a, b) => b.seg - a.seg);
-    const gc = c.gargCrit, novoGarg = gc ? Math.max(num(gc.seg) / 2, ...ops.filter(o => o.i !== gc.i).map(o => num(o.seg))) : gs;
-    const ltNovo = c.lead - (gc ? num(gc.seg) / 2 : 0) + (lote - 1) * novoGarg;
+    const c = critico(ops), disp = minutosDisp(), gs = c.gargalo ? num(c.gargalo.seg) : 0;
     const diag = c.g.map((e, k) => `${k ? '<div class="rp-seta" aria-hidden="true">→</div>' : ''}<div class="rp-et${e.paralelo ? ' rp-par' : ''}"><div class="rp-et-h"><b>Etapa ${e.etapa}</b>${e.paralelo ? '<span>∥ em paralelo</span>' : ''}<em>${fmtS(e.seg)}</em></div>
       ${e.ramos.map(r => `<div class="rp-ramo${r.critico ? ' rp-crit' : ''}">${r.ref && e.paralelo ? `<small>${esc(r.ref)}</small>` : ''}${r.ops.map(o => `<div class="rp-op"><span>${esc(o.nome)}</span><b>${fmtS(o.seg)}</b></div>`).join('')}${!r.critico && r.folga > 0 ? `<i>folga ${fmtS(r.folga)}</i>` : ''}</div>`).join('')}</div>`).join('');
     return `<div class="rp-box">
@@ -99,19 +94,63 @@
       </div>
       <div class="rp-diag" role="img" aria-label="Diagrama das etapas com o caminho crítico em vermelho">${diag}</div>
       <div class="rp-legenda"><span class="rp-l-crit"></span> caminho crítico <span class="rp-l-ok"></span> fora do caminho crítico (tem folga)</div>
-      <div class="rp-bal">
-        <div class="rp-bal-h"><b>Balanceamento</b>
-          <label>Meta por dia <input type="number" min="1" step="1" id="rpMeta" value="${meta}" oninput="gutRoteiro.meta(this.value)"> pç</label>
-          <label>Lote de <input type="number" min="1" step="1" id="rpLote" value="${lote}" oninput="gutRoteiro.lote(this.value)"> pç</label>
-          <span class="hint">${disp} min por dia (jornada de trabalho)</span></div>
-        <ul class="rp-exp">
-          <li><b>Ritmo (takt):</b> para fazer ${fmtN(meta)} pç em ${disp} min, sai uma peça a cada <b>${fmtS(takt)}</b>. São necessárias no mínimo <b>${pessoas} pessoa(s)</b> (trabalho total ÷ takt).</li>
-          ${acima.length ? `<li><b>Operações acima do takt</b> precisam de mais de uma pessoa ou máquina: ${acima.slice(0, 5).map(o => `${esc(o.nome)} (${fmtS(o.seg)} → <b>${Math.ceil(num(o.seg) / takt - 1e-9)}</b>)`).join(', ')}.</li>` : '<li>Nenhuma operação passa do takt: com uma pessoa em cada uma, a meta é atingida.</li>'}
-          <li><b>Lead time do lote de ${fmtN(lote)} pç</b> em linha, com uma pessoa por operação: caminho crítico + (${fmtN(lote)} − 1) × gargalo ≈ <b>${fmtS(ltLote)}</b>.</li>
-          ${gc ? `<li><b>Onde atacar primeiro:</b> ${esc(gc.nome)} (${fmtS(gc.seg)}) é a operação mais longa do caminho crítico. Dividindo entre 2 pessoas, o lote cai para ≈ <b>${fmtS(ltNovo)}</b>${ltLote > ltNovo ? ` (${Math.round((1 - ltNovo / ltLote) * 100)}% menos)` : ''}.</li>` : ''}
-          <li>Melhorar uma operação <b>fora</b> do caminho crítico não encurta o lead time: ela tem folga. Use essa folga para quem pode ajudar no caminho crítico.</li>
-        </ul>
-      </div></div>`;
+      ${balanco(ops, c, disp)}</div>`;
+  }
+
+  /* ---------- balanceamento pela quantidade e prazo: postos (quem faz o quê) e a partir de quantas peças precisa remanejar ---------- */
+  function postosDe(ops, takt) {
+    const ordem = ops.slice().sort((a, b) => a.etapa - b.etapa || a.ordem - b.ordem), postos = []; let cur = null;
+    ordem.forEach(o => {
+      const s = num(o.seg);
+      if (s > takt + 1e-9) { cur = null; postos.push({ ops: [o], tempo: s, pessoas: Math.ceil(s / takt - 1e-9), dividida: true }); return; }
+      if (!cur || cur.tempo + s > takt + 1e-9) { cur = { ops: [], tempo: 0, pessoas: 1, dividida: false }; postos.push(cur); }
+      cur.ops.push(o); cur.tempo += s;
+    });
+    // operação sem tempo (0 s) não ocupa um posto sozinha: vai junto com a vizinha
+    for (let k = postos.length - 1; k >= 0; k--) if (postos[k].tempo < 0.5 && postos.length > 1) { const viz = postos[k + 1] || postos[k - 1]; viz.ops = k + 1 < postos.length ? postos[k].ops.concat(viz.ops) : viz.ops.concat(postos[k].ops); postos.splice(k, 1); }
+    return postos;
+  }
+  function balanco(ops, c, disp) {
+    const qtd = Math.max(1, Math.round(num(R.qtd)) || 1), prazo = Math.max(0.1, num(R.prazo) || 1), dispS = disp * 60;
+    const meta = Math.ceil(qtd / prazo), takt = dispS / meta, postos = postosDe(ops, takt);
+    const precisa = postos.reduce((t, p) => t + p.pessoas, 0), minimo = Math.ceil(c.total / takt - 1e-9), efic = c.total / (precisa * takt);
+    const ciclo = Math.max(...postos.map(p => p.tempo / p.pessoas)), lt = c.lead + (qtd - 1) * ciclo, ltDias = lt / dispS;
+    const pd = Math.round(num(R.pessoas)), temP = pd > 0;
+    let cap = 0, prazoMin = 0;
+    if (temP) { // maior produção/dia com as pessoas que tem: procura o maior takt que cabe nelas
+      let lo = 1, hi = Math.max(1, Math.floor(dispS / Math.max(0.1, Math.min(...ops.map(o => num(o.seg) || 1e9)))) * 50);
+      while (lo < hi) { const m = Math.ceil((lo + hi + 1) / 2) - 0; const n = postosDe(ops, dispS / m).reduce((t, p) => t + p.pessoas, 0); if (n <= pd) lo = m; else hi = m - 1; }
+      cap = lo; prazoMin = qtd / cap;
+    }
+    // a partir de quantas peças por dia cada operação precisa de mais uma pessoa
+    const limites = ops.filter(o => num(o.seg) >= 1).map(o => ({ o, l1: Math.floor(dispS / num(o.seg)) })).sort((a, b) => a.l1 - b.l1);
+    const faixa = limites.slice(0, 6).map(x => { const k = Math.ceil(meta / x.l1); return `<tr class="${meta > x.l1 ? 'rp-pass' : ''}"><td>${esc(x.o.nome)}</td><td>${fmtS(x.o.seg)}</td><td>até <b>${fmtN(x.l1)}</b> pç/dia</td><td>${meta > x.l1 ? `<b>${k} pessoas</b> para ${fmtN(meta)} pç/dia` : '1 pessoa basta'}</td></tr>`; }).join('');
+    const primeiro = limites[0];
+    const linhas = postos.map((p, k) => `<tr class="${p.dividida ? 'rp-div' : ''}"><td><b>${k + 1}</b></td><td>${p.ops.map(o => esc(o.nome)).join(' + ')}${p.dividida ? ` <span class="rp-badge">dividir entre ${p.pessoas}</span>` : ''}</td><td>${fmtS(p.tempo)}</td><td>${p.pessoas}</td><td><div class="rp-ocup"><i style="width:${Math.min(100, Math.round(p.tempo / p.pessoas / takt * 100))}%"></i></div>${Math.round(p.tempo / p.pessoas / takt * 100)}%</td></tr>`).join('');
+    const falta = temP && pd < precisa;
+    return `<div class="rp-bal">
+      <div class="rp-bal-h"><b>Balanceamento pelo volume</b>
+        <label>Quantidade <input type="number" min="1" step="1" id="rpQtd" value="${qtd}" oninput="gutRoteiro.campo('qtd',this.value)"> pç</label>
+        <label>em <input type="number" min="0.1" step="0.5" id="rpPrazo" value="${prazo}" oninput="gutRoteiro.campo('prazo',this.value)"> dia(s)</label>
+        <label>Pessoas que tenho <input type="number" min="0" step="1" id="rpPessoas" value="${esc(R.pessoas)}" placeholder="opcional" oninput="gutRoteiro.campo('pessoas',this.value)"></label>
+        <span class="hint">${disp} min por dia (jornada de trabalho)</span></div>
+      <div class="rp-bal-kpis">
+        <div><small>Meta por dia</small><b>${fmtN(meta)} pç</b><span>takt: 1 peça a cada ${fmtS(takt)}</span></div>
+        <div class="${falta ? 'rp-ruim' : ''}"><small>Pessoas necessárias</small><b>${precisa}</b><span>mínimo teórico ${minimo}${temP ? ` · você tem ${pd}` : ''}</span></div>
+        <div><small>Aproveitamento</small><b>${Math.round(efic * 100)}%</b><span>tempo útil ÷ tempo pago dos postos</span></div>
+        <div><small>Lead time do lote</small><b>${ltDias >= 1 ? fmtN(ltDias) + ' dia(s)' : fmtS(lt)}</b><span>${fmtN(qtd)} pç, primeira peça em ${fmtS(c.lead)}</span></div>
+      </div>
+      ${temP ? `<div class="rp-alerta ${falta ? 'rp-alerta-ruim' : 'rp-alerta-ok'}">${falta ? `⚠ Com <b>${pd} pessoa(s)</b> você produz no máximo <b>${fmtN(cap)} pç/dia</b>: as ${fmtN(qtd)} pç levam <b>${fmtN(Math.ceil(prazoMin * 10) / 10)} dia(s)</b>. Para cumprir ${fmtN(prazo)} dia(s), faltam <b>${precisa - pd} pessoa(s)</b>.` : `✓ ${pd} pessoa(s) dão conta: sobram ${pd - precisa}. Capacidade máxima com elas: <b>${fmtN(cap)} pç/dia</b>.`}</div>` : ''}
+      <div class="rp-sub">Remanejamento sugerido: quem faz o quê (postos)</div>
+      <div class="table-wrap"><table class="rp-tab"><thead><tr><th>Posto</th><th>Operações</th><th>Tempo/pç</th><th>Pessoas</th><th>Ocupação</th></tr></thead><tbody>${linhas}</tbody></table></div>
+      <div class="rp-sub">A partir de quantas peças por dia é preciso remanejar</div>
+      <div class="table-wrap"><table class="rp-tab"><thead><tr><th>Operação</th><th>Tempo/pç</th><th>1 pessoa faz</th><th>Na sua meta</th></tr></thead><tbody>${faixa}</tbody></table></div>
+      <ul class="rp-exp">
+        ${primeiro ? `<li>Até <b>${fmtN(primeiro.l1)} pç/dia</b>, uma pessoa em cada operação dá conta. Acima disso, <b>${esc(primeiro.o.nome)}</b> é a primeira que precisa de reforço (2ª pessoa ou máquina).</li>` : ''}
+        <li>Os postos juntam operações seguidas até completar o takt: quem fica com tempo sobrando assume a próxima. Operação maior que o takt é <b>dividida</b> entre pessoas.</li>
+        ${c.gargCrit ? `<li><b>Onde atacar primeiro:</b> ${esc(c.gargCrit.nome)} (${fmtS(c.gargCrit.seg)}) é a operação mais longa do caminho crítico. Reduzir o tempo dela encurta a primeira peça e o lote.</li>` : ''}
+        <li>Melhorar uma operação <b>fora</b> do caminho crítico não encurta o lead time: ela tem folga e pode ajudar quem está no caminho crítico.</li>
+      </ul></div>`;
   }
   function atualizarFicha() {
     const f = typeof STATE !== 'undefined' && STATE.ficha; const el = $('fichaCritico'); if (!f || !el) return;
@@ -137,7 +176,6 @@
 
   window.gutRoteiro = {
     carregado: () => R.carregado, ler, salvar, etapaGravada, efetivas, grafo, critico, pares, painel, atualizarFicha, depoisDeSalvar,
-    meta(v) { R.meta = Math.max(0, Math.round(num(v))); const el = $('fichaCritico'); if (el) { const pos = document.activeElement && document.activeElement.id; atualizarFicha(); if (pos) { const x = $(pos); if (x) { x.focus(); const L = x.value.length; try { x.setSelectionRange(L, L); } catch (_) {} } } } },
-    lote(v) { R.lote = Math.max(1, Math.round(num(v)) || 1); const pos = document.activeElement && document.activeElement.id; atualizarFicha(); if (pos) { const x = $(pos); if (x) { x.focus(); } } },
+    campo(k, v) { R[k] = v; const pos = document.activeElement && document.activeElement.id; atualizarFicha(); if (pos) { const x = $(pos); if (x) x.focus(); } },
   };
 })();

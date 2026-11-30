@@ -98,10 +98,18 @@ const results = []; const ok = (c, m) => { results.push(!!c); console.log((c ? '
     if (SHOT) { await page.evaluate(() => document.getElementById('fichaCritico').scrollIntoView()); await page.screenshot({ path: path.join(SHOT, 'caminho-critico.png') }); }
     const crit = await page.evaluate(() => [...document.querySelectorAll('.rp-et.rp-par .rp-ramo')].map(r => ({ c: r.classList.contains('rp-crit'), folga: !!r.querySelector('i') })));
     ok(crit.length === 2 && crit.filter(x => x.c).length === 1 && crit.some(x => !x.c && x.folga), 'na etapa paralela, o ramo mais longo fica em vermelho e o outro mostra a folga');
-    // balanceamento: meta muda o takt
-    await page.fill('#rpMeta', '400'); await page.waitForTimeout(200);
-    const bal = await page.evaluate(() => document.querySelector('.rp-exp').innerText);
-    ok(/400 pç/.test(bal) && /takt/.test(bal) && /pessoa/.test(bal) && /Lead time do lote/.test(bal), 'balanceamento explica takt, pessoas e lead time do lote: ' + bal.slice(0, 200));
+    // balanceamento pelo volume: quantidade, prazo e pessoas
+    await page.fill('#rpQtd', '2000'); await page.fill('#rpPrazo', '1'); await page.waitForTimeout(200);
+    const b1 = await page.evaluate(() => ({ kpi: document.querySelector('.rp-bal-kpis').innerText.replace(/\n/g, ' | '), postos: [...document.querySelectorAll('.rp-tab')[0].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')), faixa: [...document.querySelectorAll('.rp-tab')[1].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')) }));
+    ok(/2\.000 pç/.test(b1.kpi) && /Pessoas necessárias/.test(b1.kpi) && b1.postos.length >= 2 && b1.postos.some(x => /dividir entre/.test(x)), '2000 pç em 1 dia: meta, pessoas, postos e a operação que precisa ser dividida: ' + JSON.stringify(b1).slice(0, 400));
+    ok(b1.faixa.length >= 2 && /até 771 pç\/dia/.test(b1.faixa[0]) && /3 pessoas/.test(b1.faixa[0]), 'tabela "a partir de quantas peças": a op de 42 s faz até 771 pç/dia; para 2000 precisa de 3 pessoas: ' + b1.faixa[0]);
+    await page.fill('#rpPessoas', '2'); await page.waitForTimeout(200);
+    const al = await page.evaluate(() => document.querySelector('.rp-alerta')?.innerText || '');
+    ok(/no máximo/.test(al) && /faltam/.test(al), 'com poucas pessoas avisa a produção máxima, o prazo real e quantas faltam: ' + al);
+    await page.fill('#rpQtd', '300'); await page.fill('#rpPessoas', '10'); await page.waitForTimeout(200);
+    const b2 = await page.evaluate(() => ({ al: document.querySelector('.rp-alerta')?.innerText || '', div: document.querySelectorAll('.rp-tab')[0].querySelectorAll('tr.rp-div').length, exp: document.querySelector('.rp-exp').innerText }));
+    ok(/dão conta/.test(b2.al) && b2.div === 0 && /uma pessoa em cada operação dá conta/.test(b2.exp), 'volume pequeno: não precisa dividir nenhuma operação e as pessoas sobram: ' + b2.al);
+    if (SHOT) { await page.fill('#rpQtd', '2000'); await page.fill('#rpPessoas', '4'); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('.rp-bal').scrollIntoView()); await page.screenshot({ path: path.join(SHOT, 'balanceamento-volume.png') }); }
     // salvar a ficha grava as etapas
     await page.evaluate(() => fichaSave()); await page.waitForTimeout(3000);
     const db = pg.psql(`select string_agg(e.etapa::text, ',' order by r.ordem_processo) from public.roteiro_produto r join private.roteiro_etapas e on e.empresa_id = r.empresa_id and e.id_roteiro = r.id_roteiro where r.id_produto = '${pid}' and coalesce(r.ativo::text, 'true') not in ('false', '0');`);
