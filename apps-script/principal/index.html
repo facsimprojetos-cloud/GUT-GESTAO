@@ -637,7 +637,7 @@
     .rp-bal-kpis small{font-size:11px;font-weight:800;color:var(--muted,#64748b)}.rp-bal-kpis b{font-size:19px}.rp-bal-kpis span{font-size:11.5px;color:var(--muted,#64748b)}.rp-bal-kpis .rp-ruim{border-color:#f59e0b;background:#fffbeb}[data-theme="dark"] .rp-bal-kpis .rp-ruim{background:#241c08}
     .rp-alerta{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13.5px}.rp-alerta-ruim{background:#fef3c7;color:#78350f;border:1px solid #fcd34d}.rp-alerta-ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
     [data-theme="dark"] .rp-alerta-ruim{background:#3a2a06;color:#fde68a;border-color:#78350f}[data-theme="dark"] .rp-alerta-ok{background:#052e16;color:#bbf7d0;border-color:#14532d}
-    .rp-sub{margin:14px 0 6px;font-weight:800;font-size:13.5px}.rp-tab{width:100%;border-collapse:collapse;font-size:13px}.rp-tab th{text-align:left;font-size:11.5px;color:var(--muted,#64748b);padding:6px 8px;border-bottom:1px solid var(--line)}
+    .rp-sub{margin:14px 0 6px;font-weight:800;font-size:13.5px}.rp-tab tr.rp-cam-crit td{background:rgba(225,29,42,.08)}.rp-tab tr.rp-cam-crit td:first-child{color:var(--br,#e11d2a)}.rp-folga{color:#16a34a;font-weight:800}.rp-tab{width:100%;border-collapse:collapse;font-size:13px}.rp-tab th{text-align:left;font-size:11.5px;color:var(--muted,#64748b);padding:6px 8px;border-bottom:1px solid var(--line)}
     .rp-tab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.rp-tab tr.rp-div td,.rp-tab tr.rp-pass td{background:rgba(245,158,11,.10)}
     .rp-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;font-size:11px;font-weight:800}
     .rp-ocup{display:inline-block;width:70px;height:8px;border-radius:99px;background:#e5e7eb;margin-right:6px;vertical-align:middle;overflow:hidden}.rp-ocup i{display:block;height:100%;background:var(--br,#e11d2a)}[data-theme="dark"] .rp-ocup{background:#2a2c33}
@@ -1263,7 +1263,7 @@ body.mod-mode .theme-toggle #themeToggleLabel,body.mod-mode .app-refresh span:no
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">G</div><div class="brand-text"><h1>GUT PPCP</h1><small>v4.46.0 • Lote → sublote → volume → remessa</small></div><button class="side-toggle" id="sideToggleBtn" type="button" onclick="toggleSidebar()" title="Encolher menu (mostrar só ícones)">‹</button></div>
+    <div class="brand"><div class="logo">G</div><div class="brand-text"><h1>GUT PPCP</h1><small>v4.47.0 • Lote → sublote → volume → remessa</small></div><button class="side-toggle" id="sideToggleBtn" type="button" onclick="toggleSidebar()" title="Encolher menu (mostrar só ícones)">‹</button></div>
     <nav class="nav" id="nav">
       <button class="active" data-view="dashboard"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Dashboard</span></button>
       <button data-view="dash-faccoes"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span>Dashboard facções</span></button>
@@ -4820,7 +4820,7 @@ function fichaRender(){
     <td><button class="scan-remove" title="Remover" onclick="fichaDel('bom',${i})">×</button></td></tr>`}).join('');
   const rotRows=f.rot.map((r,i)=>`<tr>
     <td class="ficha-seq"><b>${i+1}</b><span><button class="mv" onclick="fichaMove(${i},-1)" title="Subir">▲</button><button class="mv" onclick="fichaMove(${i},1)" title="Descer">▼</button></span></td>
-    <td class="rp-etcell"><input type="number" min="1" step="1" class="rp-etapa" value="${esc(r.ETAPA)}" aria-label="Etapa da operação ${i+1}" title="Operações com a mesma etapa acontecem em paralelo (ex.: 4 e 4). Vazio = depois da anterior." oninput="fichaSet('rot',${i},'ETAPA',this.value)"><span class="rp-tag" title="Em paralelo com outra operação da mesma etapa"></span></td>
+    <td class="rp-etcell"><input type="text" inputmode="text" maxlength="4" class="rp-etapa" value="${esc(r.ETAPA)}" aria-label="Etapa da operação ${i+1}" title="Mesmo número = em paralelo (ex.: 4 e 4). Para duas seguidas no mesmo lado use letra: 4a, 4a e 4b. Vazio = depois da anterior." oninput="fichaSet('rot',${i},'ETAPA',this.value)"><span class="rp-tag" title="Em paralelo com outra operação da mesma etapa"></span></td>
     <td><div class="sel-plus"><select onchange="fichaPickProcess(${i},this.value)">${procOpts(r.ID_PROCESSO)}</select>${plusBtn('processo',`r2=>fichaPickProcess(${i},r2.ID_PROCESSO)`,'Novo processo')}</div></td>
     <td><div class="sel-plus"><select onchange="fichaSet('rot',${i},'ID_MAQUINA',this.value)">${maqOpts(r.ID_MAQUINA)}</select>${plusBtn('maquina',`r2=>{STATE.ficha.rot[${i}].ID_MAQUINA=r2.ID_MAQUINA;STATE.ficha.dirty=true;fichaRender()}`,'Nova máquina')}</div></td>
     <td><input type="number" step="any" min="0" value="${r.SEM_TEMPO_PADRAO?'':r.TEMPO_PADRAO_SEG_UN}" ${r.SEM_TEMPO_PADRAO?'disabled placeholder="cronometrar"':''} oninput="fichaSet('rot',${i},'TEMPO_PADRAO_SEG_UN',this.value)"><label class="nostd-opt"><input type="checkbox" ${r.SEM_TEMPO_PADRAO?'checked':''} onchange="fichaSet('rot',${i},'SEM_TEMPO_PADRAO',this.checked);fichaRender()"> sem padrão</label></td>
@@ -4841,7 +4841,7 @@ function fichaRender(){
     <div class="ficha-node ${C.rot?'collapsed':''}"><div class="ficha-node-head" onclick="fichaToggle('rot')">${caret('rot')}⚙ Operações (roteiro) <span class="badge blue">${f.rot.length}</span>${C.rot?`<span class="ficha-sum">${(tot/60).toLocaleString('pt-BR',{maximumFractionDigits:2})} min/pç</span>`:''}<span class="hint">${C.rot?'toque para abrir':'na ordem de produção • tempo em segundos por peça'}</span></div>
      ${C.rot?'':`<div class="table-wrap ficha-scroll"><table class="ficha-table" id="ficha_rot"><thead><tr><th>#</th><th title="Mesma etapa = em paralelo. Ex.: bolso traseiro e bolso dianteiro, os dois na etapa 4">Etapa</th><th>Processo</th><th>Máquina</th><th>Tempo s/pç</th><th>min/pç</th><th>R$/pç</th><th>Referência</th><th title="Operações de finalização ficam na fábrica: a facção faz o resto">Quem faz</th><th></th></tr></thead><tbody>${rotRows||'<tr><td colspan="10" class="empty">Nenhuma operação ainda.</td></tr>'}</tbody></table></div>
      <div class="ficha-foot"><button class="btn btn-secondary btn-sm" onclick="fichaAdd('rot')">＋ Adicionar operação</button><div class="ficha-totals" id="fichaTotals"></div></div>
-     <div class="rp-dica hint">∥ <b>Operações em paralelo:</b> dê o mesmo número de etapa (ex.: 4 e 4) para as que acontecem ao mesmo tempo. Na mesma etapa, as que têm a mesma <b>Referência</b> (frente, costas…) seguem uma depois da outra.</div>
+     <div class="rp-dica hint">∥ <b>Operações em paralelo:</b> dê o mesmo número de etapa (ex.: 4 e 4) para as que acontecem ao mesmo tempo. Se um dos lados tem duas operações seguidas, use letra: <b>4a</b> e <b>4a</b> (uma depois da outra, no mesmo lado) e <b>4b</b> (o outro lado).</div>
      <div class="ficha-node-sub"><b>⏱ Caminho crítico e balanceamento</b></div><div id="fichaCritico"></div>`}</div>
     <div class="ficha-node ficha-costnode ${C.cost?'collapsed':''}"><div class="ficha-node-head" onclick="fichaToggle('cost')">${caret('cost')}💰 Custo da peça <span class="ficha-sum" id="fichaCostSum"></span><span class="hint">${C.cost?'toque para abrir':'matéria-prima + mão de obra (custo minuto × tempo padrão)'}</span></div>
      ${C.cost?'':`<div id="fichaCostBox"></div>`}</div>
@@ -5198,7 +5198,7 @@ function pageRows(rows,id,render,size=100){
 <script src="crachas.js?v=4.33.0"></script>
 <script src="jornada.js?v=4.40.0"></script>
 <script src="baixa.js?v=4.43.0"></script>
-<script src="roteiro-paralelo.js?v=4.46.0"></script>
-<script src="layout.js?v=4.45.0"></script>
+<script src="roteiro-paralelo.js?v=4.47.0"></script>
+<script src="layout.js?v=4.47.0"></script>
 </body>
 </html>

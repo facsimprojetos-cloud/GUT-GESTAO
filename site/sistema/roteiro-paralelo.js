@@ -29,12 +29,15 @@
     if (error) throw new Error(error.message);
     if (data && data.etapas) R.mapa = data.etapas;
   }
-  const etapaGravada = idRoteiro => { const v = idRoteiro && R.mapa[String(idRoteiro)]; return v ? Number(v) : null; };
+  const etapaGravada = idRoteiro => { const v = idRoteiro && R.mapa[String(idRoteiro)]; return v ? String(v) : null; };
+  /* "4" → {n:4, r:''}; "4a" → {n:4, r:'a'}; vazio → null */
+  const parse = v => { const m = /^\s*(\d{1,3})\s*([a-zA-Z]?)\s*$/.exec(String(v ?? '')); return m && Number(m[1]) >= 1 ? { n: Number(m[1]), r: m[2].toLowerCase() } : null; };
+  const ramoDe = v => (parse(v) || { r: '' }).r;
 
   /* etapa efetiva de cada linha, na ordem: a digitada/gravada ou "a anterior + 1" */
   function efetivas(linhas, pega) {
     let ant = 0;
-    return linhas.map(l => { const e = Math.round(num(pega(l))); const ef = e >= 1 ? e : ant + 1; ant = ef; return ef; });
+    return linhas.map(l => { const p = parse(pega(l)); const ef = p ? p.n : ant + 1; ant = ef; return ef; });
   }
   /* grafo: etapas → ramos → operações. ops: {i, ordem, etapa, ref, seg, nome, maq} */
   function grafo(ops) {
@@ -76,8 +79,28 @@
   function opsDaFicha(f) {
     const procs = new Map(((typeof STATE !== 'undefined' && STATE.cad && STATE.cad.processos) || []).map(p => [String(p.ID_PROCESSO), p]));
     const et = efetivas(f.rot, r => r.ETAPA);
-    return f.rot.map((r, i) => ({ i, ordem: i + 1, etapa: et[i], ref: String(r.COMPONENTE_REFERENCIA || '').trim(), seg: r.SEM_TEMPO_PADRAO ? 0 : num(r.TEMPO_PADRAO_SEG_UN),
+    return f.rot.map((r, i) => ({ i, ordem: i + 1, etapa: et[i], ref: ramoDe(r.ETAPA), seg: r.SEM_TEMPO_PADRAO ? 0 : num(r.TEMPO_PADRAO_SEG_UN),
       nome: (procs.get(String(r.ID_PROCESSO)) || {}).PROCESSO || 'Operação ' + (i + 1), maq: r.ID_MAQUINA ? (typeof machineLabel === 'function' ? machineLabel(r.ID_MAQUINA) : r.ID_MAQUINA) : '' }));
+  }
+
+  /* todos os caminhos de ponta a ponta (combinação dos lados de cada etapa); o mais longo é o crítico */
+  function caminhos(c) {
+    let lista = [{ ramos: [], seg: 0 }];
+    for (const e of c.g) { const novo = []; for (const p of lista) for (const r of e.ramos) { novo.push({ ramos: p.ramos.concat([{ e, r }]), seg: p.seg + r.seg }); if (novo.length > 400) break; } lista = novo; }
+    return lista.sort((a, b) => b.seg - a.seg);
+  }
+  function caminhosHtml(c) {
+    if (!c.paralelas) return '';
+    const cs = caminhos(c), max = cs[0] ? cs[0].seg : 0;
+    const nomeLado = x => x.r.ops.map(o => esc(o.nome)).join(' → ');
+    const linhas = cs.slice(0, 8).map((p, k) => {
+      const dif = p.ramos.filter(x => x.e.paralelo).map(x => nomeLado(x)).join(' + ');
+      const folga = max - p.seg;
+      return `<tr class="${k === 0 ? 'rp-cam-crit' : ''}"><td>${k === 0 ? '<b>Crítico</b>' : `Caminho ${k + 1}`}</td><td>${dif || '—'}</td><td>${fmtS(p.seg)}</td><td>${folga > 0.01 ? `<span class="rp-folga">folga ${fmtS(folga)}</span>` : (k === 0 ? 'sem folga' : 'empata com o crítico')}</td></tr>`;
+    }).join('');
+    return `<div class="rp-sub">Todos os caminhos (passando pelas etapas em paralelo)</div>
+      <div class="table-wrap"><table class="rp-tab"><thead><tr><th></th><th>Passa por (lados paralelos)</th><th>Tempo total</th><th>Folga</th></tr></thead><tbody>${linhas}</tbody></table></div>
+      ${cs.length > 8 ? `<p class="hint">Mostrando os 8 mais longos de ${cs.length} caminhos.</p>` : ''}`;
   }
   function painel(f) {
     const ops = opsDaFicha(f).filter(o => o.nome);
@@ -94,6 +117,7 @@
       </div>
       <div class="rp-diag" role="img" aria-label="Diagrama das etapas com o caminho crítico em vermelho">${diag}</div>
       <div class="rp-legenda"><span class="rp-l-crit"></span> caminho crítico <span class="rp-l-ok"></span> fora do caminho crítico (tem folga)</div>
+      ${caminhosHtml(c)}
       ${balanco(ops, c, disp)}</div>`;
   }
 
@@ -168,14 +192,14 @@
     const rot = ((STATE.cad && STATE.cad.roteiro) || []).filter(r => String(r.ID_PRODUTO) === String(idProduto) && !['FALSE', '0', 'INATIVO'].includes(String(r.ATIVO ?? '').toUpperCase()))
       .sort((a, b) => num(a.ORDEM_PROCESSO) - num(b.ORDEM_PROCESSO));
     const et = efetivas(rotEnviado, r => r.ETAPA);
-    const temParalelo = et.some((e, i) => e !== i + 1);
-    const itens = rot.map((r, i) => ({ id_roteiro: r.ID_ROTEIRO, etapa: et[i] || i + 1 })).filter(x => x.id_roteiro);
+    const temParalelo = et.some((e, i) => e !== i + 1) || rotEnviado.some(r => ramoDe(r.ETAPA));
+    const itens = rot.map((r, i) => ({ id_roteiro: r.ID_ROTEIRO, etapa: String(et[i] || i + 1) + (rotEnviado[i] ? ramoDe(rotEnviado[i].ETAPA) : '') })).filter(x => x.id_roteiro);
     if (!temParalelo && !rot.some(r => etapaGravada(r.ID_ROTEIRO))) return;
     await salvar(idProduto, itens);
   }
 
   window.gutRoteiro = {
-    carregado: () => R.carregado, ler, salvar, etapaGravada, efetivas, grafo, critico, pares, painel, atualizarFicha, depoisDeSalvar,
+    carregado: () => R.carregado, ler, salvar, etapaGravada, efetivas, parse, ramoDe, caminhos, grafo, critico, pares, painel, atualizarFicha, depoisDeSalvar,
     campo(k, v) { R[k] = v; const pos = document.activeElement && document.activeElement.id; atualizarFicha(); if (pos) { const x = $(pos); if (x) x.focus(); } },
   };
 })();

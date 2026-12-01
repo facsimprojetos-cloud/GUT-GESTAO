@@ -89,25 +89,33 @@ const results = []; const ok = (c, m) => { results.push(!!c); console.log((c ? '
     const lead0 = await page.evaluate(() => gutRoteiro.critico(STATE.ficha.rot.map((r, i) => ({ i, ordem: i + 1, etapa: i + 1, ref: '', seg: r.SEM_TEMPO_PADRAO ? 0 : Number(r.TEMPO_PADRAO_SEG_UN) }))).lead);
     ok(Math.abs(lead0 - total) < 0.01, 'sem paralelo, o caminho crítico é a soma de todas: ' + lead0);
     // operações 3 e 4 em paralelo (etapa 3 e 3), sem referência
-    await page.evaluate(() => { STATE.ficha.rot[2].COMPONENTE_REFERENCIA = ''; STATE.ficha.rot[3].COMPONENTE_REFERENCIA = ''; });
+    await page.evaluate(() => { STATE.ficha.rot[2].COMPONENTE_REFERENCIA = 'Sutiã • taças'; STATE.ficha.rot[3].COMPONENTE_REFERENCIA = 'Sutiã • taças'; }); // mesma referência: continua em paralelo (v4.47)
     const ets = await page.$$('.rp-etapa'); await ets[2].fill('3'); await ets[3].fill('3'); await page.waitForTimeout(300);
-    const f1 = await page.evaluate(() => ({ lead: gutRoteiro.critico(STATE.ficha.rot.map((r, i, a) => ({ i, ordem: i + 1, etapa: gutRoteiro.efetivas(a, x => x.ETAPA)[i], ref: String(r.COMPONENTE_REFERENCIA || ''), seg: r.SEM_TEMPO_PADRAO ? 0 : Number(r.TEMPO_PADRAO_SEG_UN) }))).lead,
+    const f1 = await page.evaluate(() => ({ lead: gutRoteiro.critico(STATE.ficha.rot.map((r, i, a) => ({ i, ordem: i + 1, etapa: gutRoteiro.efetivas(a, x => x.ETAPA)[i], ref: gutRoteiro.ramoDe(r.ETAPA), seg: r.SEM_TEMPO_PADRAO ? 0 : Number(r.TEMPO_PADRAO_SEG_UN) }))).lead,
       ph5: document.querySelectorAll('.rp-etapa')[4]?.placeholder, par: document.querySelectorAll('#ficha_rot tr.rp-tr-par').length, diag: document.querySelector('.rp-diag').innerText.replace(/\n/g, ' | '), ganho: [...document.querySelectorAll('.rp-kpis>div')][2].innerText.replace(/\n/g, ' | ') }));
     const esperado = total - Math.min(f0.segs[2], f0.segs[3]);
     ok(Math.abs(f1.lead - esperado) < 0.01 && f1.ph5 === '4' && f1.par === 2 && /em paralelo/.test(f1.diag) && /mais rápido/.test(f1.ganho), '4 e 4: as duas correm juntas, o caminho crítico soma só a mais longa e a próxima vira etapa 4: ' + JSON.stringify({ lead: f1.lead, esperado, ph5: f1.ph5, ganho: f1.ganho }));
     if (SHOT) { await page.evaluate(() => document.getElementById('fichaCritico').scrollIntoView()); await page.screenshot({ path: path.join(SHOT, 'caminho-critico.png') }); }
     const crit = await page.evaluate(() => [...document.querySelectorAll('.rp-et.rp-par .rp-ramo')].map(r => ({ c: r.classList.contains('rp-crit'), folga: !!r.querySelector('i') })));
     ok(crit.length === 2 && crit.filter(x => x.c).length === 1 && crit.some(x => !x.c && x.folga), 'na etapa paralela, o ramo mais longo fica em vermelho e o outro mostra a folga');
+    const cam = await page.evaluate(() => [...document.querySelectorAll('.rp-tab')][0].innerText);
+    const dif = Math.abs(f0.segs[2] - f0.segs[3]);
+    ok(/Todos os caminhos/.test(await page.evaluate(() => document.getElementById('fichaCritico').innerText)) && /Crítico/.test(cam) && (dif < 0.01 ? /empata/.test(cam) : new RegExp('folga ' + String(Math.round(dif * 10) / 10).replace('.', ',') + ' s').test(cam)), 'lista todos os caminhos; o outro lado tem folga = diferença entre os dois (' + dif + ' s): ' + cam.replace(/\n|\t/g, ' ').slice(0, 200));
+    // letras: 3a, 3a (em série no mesmo lado) e 3b (o outro lado)
+    let ets2 = await page.$$('.rp-etapa'); await ets2[2].fill('3a'); await ets2[3].fill('3a'); await ets2[4].fill('3b'); await page.waitForTimeout(300);
+    const lt = await page.evaluate(() => { const c = gutRoteiro.critico(STATE.ficha.rot.map((r, i, a) => ({ i, ordem: i + 1, etapa: gutRoteiro.efetivas(a, x => x.ETAPA)[i], ref: gutRoteiro.ramoDe(r.ETAPA), seg: r.SEM_TEMPO_PADRAO ? 0 : Number(r.TEMPO_PADRAO_SEG_UN) }))); return { lead: c.lead, ramos: c.g.find(e => e.etapa === 3).ramos.map(r => r.ops.length) }; });
+    ok(lt.ramos.join() === '2,1' && Math.abs(lt.lead - (f0.segs[0] + f0.segs[1] + Math.max(f0.segs[2] + f0.segs[3], f0.segs[4]) + f0.segs[5])) < 0.01, '3a, 3a e 3b: o lado "a" tem duas operações em série e corre em paralelo com o "b": ' + JSON.stringify(lt));
+    ets2 = await page.$$('.rp-etapa'); await ets2[2].fill('3'); await ets2[3].fill('3'); await ets2[4].fill(''); await page.waitForTimeout(300);
     // balanceamento pelo volume: quantidade, prazo e pessoas
     await page.fill('#rpQtd', '2000'); await page.fill('#rpPrazo', '1'); await page.waitForTimeout(200);
-    const b1 = await page.evaluate(() => ({ kpi: document.querySelector('.rp-bal-kpis').innerText.replace(/\n/g, ' | '), postos: [...document.querySelectorAll('.rp-tab')[0].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')), faixa: [...document.querySelectorAll('.rp-tab')[1].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')) }));
+    const b1 = await page.evaluate(() => ({ kpi: document.querySelector('.rp-bal-kpis').innerText.replace(/\n/g, ' | '), postos: [...document.querySelectorAll('.rp-bal .rp-tab')[0].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')), faixa: [...document.querySelectorAll('.rp-bal .rp-tab')[1].querySelectorAll('tbody tr')].map(t => t.innerText.replace(/\n|\t/g, ' ')) }));
     ok(/2\.000 pç/.test(b1.kpi) && /Pessoas necessárias/.test(b1.kpi) && b1.postos.length >= 2 && b1.postos.some(x => /dividir entre/.test(x)), '2000 pç em 1 dia: meta, pessoas, postos e a operação que precisa ser dividida: ' + JSON.stringify(b1).slice(0, 400));
     ok(b1.faixa.length >= 2 && /até 771 pç\/dia/.test(b1.faixa[0]) && /3 pessoas/.test(b1.faixa[0]), 'tabela "a partir de quantas peças": a op de 42 s faz até 771 pç/dia; para 2000 precisa de 3 pessoas: ' + b1.faixa[0]);
     await page.fill('#rpPessoas', '2'); await page.waitForTimeout(200);
     const al = await page.evaluate(() => document.querySelector('.rp-alerta')?.innerText || '');
     ok(/no máximo/.test(al) && /faltam/.test(al), 'com poucas pessoas avisa a produção máxima, o prazo real e quantas faltam: ' + al);
     await page.fill('#rpQtd', '300'); await page.fill('#rpPessoas', '10'); await page.waitForTimeout(200);
-    const b2 = await page.evaluate(() => ({ al: document.querySelector('.rp-alerta')?.innerText || '', div: document.querySelectorAll('.rp-tab')[0].querySelectorAll('tr.rp-div').length, exp: document.querySelector('.rp-exp').innerText }));
+    const b2 = await page.evaluate(() => ({ al: document.querySelector('.rp-alerta')?.innerText || '', div: document.querySelectorAll('.rp-bal .rp-tab')[0].querySelectorAll('tr.rp-div').length, exp: document.querySelector('.rp-exp').innerText }));
     ok(/dão conta/.test(b2.al) && b2.div === 0 && /uma pessoa em cada operação dá conta/.test(b2.exp), 'volume pequeno: não precisa dividir nenhuma operação e as pessoas sobram: ' + b2.al);
     if (SHOT) { await page.fill('#rpQtd', '2000'); await page.fill('#rpPessoas', '4'); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('.rp-bal').scrollIntoView()); await page.screenshot({ path: path.join(SHOT, 'balanceamento-volume.png') }); }
     // salvar a ficha grava as etapas

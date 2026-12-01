@@ -271,7 +271,7 @@
   function comEtapas(seq) {
     if (!window.gutRoteiro) return seq.map((o, i) => ({ ...o, etapa: i + 1 }));
     const et = gutRoteiro.efetivas(seq, o => gutRoteiro.etapaGravada(o.id));
-    return seq.map((o, i) => ({ ...o, etapa: et[i] }));
+    return seq.map((o, i) => ({ ...o, etapa: et[i], ref: gutRoteiro.ramoDe(gutRoteiro.etapaGravada(o.id)) }));
   }
   /* pares de nós por onde a peça passa: em série, ou ramos paralelos que se separam e se juntam */
   function paresDe(seq) {
