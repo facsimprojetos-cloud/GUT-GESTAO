@@ -10,6 +10,7 @@
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => { const x = Number(String(v ?? '').replace(',', '.')); return isFinite(x) ? x : 0; };
   const web = () => typeof GUT_SB !== 'undefined' && GUT_SB && typeof GUT_EMPRESA_SLUG !== 'undefined' && GUT_EMPRESA_SLUG;
+  const VERSAO = '4.47.1 · mesma etapa = em paralelo';
   const R = { mapa: {}, carregado: false, carregando: null, qtd: 1000, prazo: 1, pessoas: '' };
   const fmtS = s => { s = Math.round(num(s) * 10) / 10; if (s < 60) return `${s.toLocaleString('pt-BR')} s`; const m = s / 60; return m < 60 ? `${m.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} min` : `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`; };
   const fmtN = v => num(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
@@ -116,7 +117,7 @@
         <div class="rp-ruim"><small>Gargalo</small><b>${c.gargalo ? fmtS(c.gargalo.seg) : '—'}</b><span>${c.gargalo ? esc(c.gargalo.nome) + ' · limita a ' + fmtN(3600 / Math.max(1, gs)) + ' pç/h com 1 pessoa' : ''}</span></div>
       </div>
       <div class="rp-diag" role="img" aria-label="Diagrama das etapas com o caminho crítico em vermelho">${diag}</div>
-      <div class="rp-legenda"><span class="rp-l-crit"></span> caminho crítico <span class="rp-l-ok"></span> fora do caminho crítico (tem folga)</div>
+      <div class="rp-legenda"><span class="rp-l-crit"></span> caminho crítico <span class="rp-l-ok"></span> fora do caminho crítico (tem folga) <em class="rp-ver">cálculo v${VERSAO}</em></div>
       ${caminhosHtml(c)}
       ${balanco(ops, c, disp)}</div>`;
   }
